@@ -1,0 +1,1153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Equation Modeling Challenge</title>
+    <script async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f4f7f9;
+        }
+
+        #content-container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            padding-bottom: 100px; /* Space for the sticky footer */
+            background-color: #ffffff;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+            min-height: 100vh;
+        }
+
+        header {
+            text-align: center;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #0077b6;
+        }
+
+        /* 顶部控制区 */
+        #controls-bar {
+            margin-bottom: 20px;
+            padding: 10px;
+            background-color: #e6f3ff;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        
+        /* 新增：首页启动区样式 */
+        #top-start-block {
+            padding: 15px; 
+            border: 1px solid #00b4d8; 
+            border-radius: 5px; 
+            background-color: #e3f2fd;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        #voiceSelect {
+            padding: 8px;
+            border-radius: 4px;
+        }
+
+        button {
+            padding: 10px 15px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background-color 0.3s;
+            margin-left: 10px;
+        }
+
+        button:disabled {
+            background-color: #ccc !important;
+            cursor: not-allowed;
+        }
+
+        /* 选项按钮样式 */
+        .option-button {
+            display: block;
+            width: 100%;
+            padding: 15px;
+            margin-bottom: 10px;
+            border: 2px solid #ccc;
+            background-color: #f9f9f9;
+            text-align: left;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background-color 0.3s, border-color 0.3s;
+            line-height: 1.5;
+            border-radius: 6px;
+        }
+
+        /* 1. 选中的选项变色 (浅蓝/浅绿) */
+        .option-button.selected {
+            background-color: #bbdefb; /* Light blue for selection */
+            border-color: #2196F3;
+        }
+
+        /* 6. 选中的选项所在的背景区域全部变为绿色 (回答正确后) */
+        .question-block .option-button.correct {
+            background-color: #c8e6c9; /* Light green */
+            border-color: #4CAF50;
+            font-weight: bold;
+            color: #1a5e1a;
+        }
+
+        /* 选错的选项变色 (红色) */
+        .option-button.incorrect {
+            background-color: #ffcdd2; /* Light red */
+            border-color: #F44336;
+        }
+        
+        /* 题目内容区域 */
+        .passage-content-test {
+            white-space: pre-wrap;
+            background-color: #f0f4f7;
+            padding: 15px;
+            border-left: 5px solid #00b4d8;
+            margin-bottom: 20px;
+            font-style: italic;
+            line-height: 1.6;
+            /* ** 更改 1: 课文字体扩大2倍 ** */
+            font-size: 2em;
+        }
+        /* Style for the question text itself, which contains the math problem */
+        .question-text-test {
+             font-size: 1.2em;
+             margin-bottom: 15px;
+             font-weight: bold;
+        }
+
+
+        .hint-text, .explanation-text {
+            margin-top: 20px;
+            padding: 15px;
+            border-left: 5px solid #0077b6;
+            background-color: #e3f2fd;
+            display: none; /* 由 JavaScript 控制显示 */
+            border-radius: 4px;
+        }
+        
+        .feedback {
+            margin-top: 15px;
+            padding: 15px;
+            background-color: #fff3e0;
+            border: 1px solid #ff9800;
+            border-radius: 4px;
+            display: none; /* 在新逻辑中，这个在测验时隐藏 */
+        }
+
+        /* 底部控制栏 (Sticky Footer) */
+        #quiz-controls {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background-color: #333;
+            padding: 15px 0;
+            box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.1);
+            text-align: center;
+            z-index: 1000;
+        }
+
+        #quiz-controls button {
+            color: white;
+        }
+        
+        .inactive-controls {
+            display: none; /* 隐藏非测验模式下的底部控制栏 */
+        }
+        
+        /* 首页示例样式 */
+        .example-block {
+            margin-top: 20px; 
+            padding: 15px; 
+            border: 1px solid #ccc; 
+            border-radius: 5px; 
+            background-color: #fcfcfc;
+        }
+        .example-block p {
+            margin-bottom: 10px;
+        }
+        .example-block ol {
+            padding-left: 20px;
+        }
+        
+        /* 报告区域样式 */
+        #analysis-report {
+            margin-top: 20px; 
+            padding: 20px; 
+            border: 2px solid #0077b6; 
+            border-radius: 8px; 
+            background-color: #e6f3ff;
+            line-height: 1.8;
+            text-align: left;
+        }
+        #analysis-report h3 {
+            color: #0077b6;
+            border-bottom: 1px solid #00b4d8;
+            padding-bottom: 5px;
+        }
+        #analysis-report ul {
+            list-style: disc;
+            padding-left: 25px;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="content-container">
+        
+        <header>
+            <h1>Equation Modeling Challenge</h1>
+        </header>
+        
+        <div id="top-start-block" style="margin-top: 20px;">
+            <label for="testerName" style="font-weight: bold;">Enter Your Name to Start:</label>
+            <input type="text" id="testerName" placeholder="Your Name" style="padding: 10px; margin-right: 15px; width: 200px; border-radius: 4px; border: 1px solid #ccc;">
+            <button id="testButton" disabled style="background-color: #00b4d8; color: white;">Start Challenge</button>
+        </div>
+
+
+        <div id="controls-bar">
+            <label for="voiceSelect">Reading Voice:</label>
+            <select id="voiceSelect"></select>
+            <button id="readButton" disabled>Loading Voices 🔊</button>
+        </div>
+        
+        <div id="learning-content">
+
+            <div id="home-intro">
+                <h2>Why Equation Modeling is Fundamentally Important</h2>
+                <p>From elementary school through to doctoral studies, students are consistently trained in the vital skill of writing equations. Equations are the fundamental language and primary mechanism of mathematics, science, and engineering. In contemporary practice, highly complex calculations are delegated to computers, making the ability to correctly *model* a real-world problem—that is, to write the equation—the most critical and human-centric skill. While human intuition and basic numerical relationships suffice for simple problems, the complexity of modern systems, from predicting climate change to designing microchips, demands a precise, formal language. Equations allow us to "recompile" complex logical and quantitative relationships into an unambiguous, solvable format. This skill is the cornerstone of modern technological advancement and problem-solving.</p>
+
+                <div class="example-block">
+                    <h3>The Art and Technique of Equation Modeling</h3>
+                    <p>Translating a word problem into a mathematical equation is a systematic process of abstraction:</p>
+                    <ol>
+                        <li>
+                            <strong>Define Variables:</strong> Identify the unknown quantities and assign a letter to each. For example, in a distance problem, let d be distance, r be rate, and t be time.
+                            <ul>
+                                <li><em>Example 1 (Basic Rate):</em> "A car travels 50 miles per hour. How far does it travel in t hours?"</li>
+                                <li><em>Variables:</em> d = distance (unknown), t = time, Rate = 50.</li>
+                                <li><em>Equation:</em> d = 50t.</li>
+                            </ul>
+                        </li>
+                        <li>
+                            <strong>Identify the Core Relationship:</strong> Look for key words that imply mathematical operations or equality. "Is equal to," "results in," or "the same as" imply an equals sign ($=$). "More than" implies addition ($+$), and "less than" implies subtraction ($-$).
+                        </li>
+                        <li>
+                            <strong>Construct the Equation(s):</strong> Combine the variables and constants using the identified relationships to form a balanced mathematical statement. Ensure units are consistent.
+                            <ul>
+                                <li><em>Example 2 (Linear System):</em> "The perimeter of a rectangle is 30. The length $l$ is twice the width $w$."</li>
+                                <li><em>System Model:</em> $2l + 2w = 30$ and $l = 2w$.</li>
+                            </ul>
+                            If a problem involves multiple variables (like two types of items purchased), you often need multiple equations (a system) to model the entire situation.
+                            <ul>
+                                <li><em>Example 3 (Weighted Average/Mixture):</em> "A coffee blend uses $x$ pounds of 5/lb beans and $y$ pounds of 8/lb beans, totaling 10 pounds and costing 6.50/lb."</li>
+                                <li><em>System Model:</em> $x + y = 10$ and $5x + 8y = 6.50(10)$.</li>
+                            </ul>
+                        </li>
+                    </ol>
+                    <p>Mastery in equation modeling comes from practice—seeing the abstract pattern within the concrete narrative.</p>
+                </div>
+            </div>
+            <div id="test-mode" style="display: none;">
+                <h2 style="color: #0077b6;">Quiz Mode: Equation Modeling</h2>
+                <div id="question-area">
+                    </div>
+            </div>
+
+            <div id="summary-report" style="display: none;">
+                <h2 style="color: #4CAF50;">Challenge Complete!</h2>
+                <p><strong>Tester:</strong> <span id="summary-name"></span></p>
+                <p><strong>Final Score:</strong> <span id="score-display"></span></p>
+                
+                <div style="margin-top: 20px;">
+                    <button id="reportCardButton" style="background-color: #0077b6; color: white; margin-right: 10px;">My Report Card</button>
+                    <button id="reviewMissedButton" style="background-color: #f44336; color: white;">Review Missed Questions</button>
+                </div>
+                
+                <div id="missed-questions-list" style="margin-top: 20px; padding: 15px; border: 1px dashed #0077b6; border-radius: 4px; background-color: #e6f3ff; display: none;">
+                    <h4>Incorrectly Answered Questions:</h4>
+                    <p id="missed-list-content"></p>
+                </div>
+                
+                <div id="analysis-report">
+                    <h3 id="report-title">Performance Analysis & Strategy Report</h3>
+                    <p id="report-content"></p>
+                </div>
+                
+                <div style="margin-top: 20px; padding: 15px; border: 1px solid #ccc; border-radius: 5px; background-color: #f9f9f9;">
+                    <p id="encouragement-text"></p>
+                </div>
+                
+                <div id="missed-questions-review-area" style="margin-top: 30px; display: none;">
+                    <h3>Detailed Review of Missed Questions</h3>
+                    <div id="review-content"></div>
+                </div>
+
+                <button id="refresh-button" style="background-color: #f44336; color: white; margin-top: 20px;">Start New Challenge</button>
+            </div>
+            
+            <div id="passage-area" style="display: none;"></div>
+            <div id="ela-regents-intro" style="display: none;"></div>
+        </div>
+        
+    </div>
+
+    <div id="quiz-controls" class="inactive-controls">
+        <button id="hintButton" style="background-color: #ff9800; color: white;">Hint</button>
+        <button id="answerButton" style="background-color: #4CAF50; color: white;">Answer</button>
+        <button id="nextButton" style="background-color: #0077b6; color: white; margin-left: 20px;">Next Question</button>
+    </div>
+
+<script>
+    const readButton = document.getElementById('readButton');
+    const testButton = document.getElementById('testButton');
+    const voiceSelect = document.getElementById('voiceSelect');
+    const homeIntro = document.getElementById('home-intro');
+    const passageArea = document.getElementById('passage-area');
+    const learningContent = document.getElementById('learning-content');
+    const testMode = document.getElementById('test-mode');
+    const questionArea = document.getElementById('question-area');
+    const summaryReport = document.getElementById('summary-report');
+    const quizControls = document.getElementById('quiz-controls'); 
+    const testerNameInput = document.getElementById('testerName');
+    const topStartBlock = document.getElementById('top-start-block');
+    
+    let utterance = null;
+    let isReading = false;
+    let voices = [];
+    let voicesLoaded = false;
+    let currentQuestionIndex = 0;
+    let totalScore = 0;
+    let testerName = "";
+
+
+    // --- Data for the Equation Modeling Challenge (15 Questions) ---
+    const FULL_QUESTION_BANK = [
+        // Q1-Q5: Elementary/Middle School Level
+        { 
+            q: '1. A train travels at a constant speed of 60 miles per hour. If $d$ is the distance in miles and $t$ is the time in hours, which equation models this relationship?',
+            a: '$d = 60t$',
+            options: [
+                '$t = 60d$',
+                '$d = 60 + t$',
+                '$d = 60t$',
+                '$t = d / 60$'
+            ], 
+            passage: `(Elementary/Middle School)`,
+            hint: 'The relationship is Distance = Rate $\\times$ Time.', 
+            explanation: `The correct equation is **$d = 60t$**. The distance traveled ($d$) is equal to the constant speed (60 mph) multiplied by the time spent traveling ($t$). Option C is the standard form of the distance equation.`
+        },
+        { 
+            q: '2. Sarah has $\$ 50$ and saves $\$ 10$ every week. Which equation represents her total savings $S$ after $w$ weeks?',
+            a: '$S = 10w + 50$',
+            options: [
+                '$S = 50w + 10$',
+                '$S = 10w + 50$',
+                '$S = 60w$',
+                '$S = 50 - 10w$'
+            ], 
+            passage: `(Elementary/Middle School)`,
+            hint: 'The savings include an initial amount plus the amount saved per week.', 
+            explanation: `The correct equation is **$S = 10w + 50$**. Her total savings ($S$) start with $\$50$ (the initial amount) and increase by $\$10$ for every week ($w$).`
+        },
+        { 
+            q: '3. The area $A$ of a rectangle is 24 square units. If the length $l$ is 3 units more than the width $w$, which system of equations models this situation?',
+            a: '$A = lw$ and $l = w + 3$',
+            options: [
+                '$A = 2(l+w)$ and $l = 3w$',
+                '$A = 24$ and $l = w - 3$',
+                '$A = lw$ and $l = w + 3$',
+                '$A = 24$ and $lw = 3$'
+            ], 
+            passage: `(Middle School)`,
+            hint: 'Recall the area formula for a rectangle and the phrase "3 units more than".', 
+            explanation: `The area of a rectangle is $A = lw$. Since the length $l$ is "3 units more than" the width $w$, we have $l = w + 3$. The combined system is **$A = lw$ and $l = w + 3$**, with $A=24$ implicitly understood.`
+        },
+        { 
+            q: '4. The sum of three consecutive integers is 138. If $n$ is the first integer, which equation models this?',
+            a: '$n + (n+1) + (n+2) = 138$',
+            options: [
+                '$3n = 138$',
+                '$n + (n+3) = 138$',
+                '$n + (n+1) + (n+2) = 138$',
+                '$n + 138 = 3n$'
+            ], 
+            passage: `(Middle School)`,
+            hint: 'Consecutive integers are separated by 1.', 
+            explanation: `If $n$ is the first integer, the next two are $n+1$ and $n+2$. The sum of these three is 138: **$n + (n+1) + (n+2) = 138$**.`
+        },
+        { 
+            q: '5. A circle has a circumference $C$. If the radius is $r$, which equation defines the radius in terms of the circumference?',
+            a: '$r = C / (2\\pi)$',
+            options: [
+                '$r = C\\pi$',
+                '$r = C / (2\\pi)$',
+                '$r = 2\\pi C$',
+                '$r = C / \\pi^2$'
+            ], 
+            passage: `(Middle School)`, 
+            hint: 'The circumference formula is $C = 2\\pi r$. You need to solve for $r$.', 
+            explanation: `Starting with $C = 2\\pi r$, dividing both sides by $2\\pi$ yields **$r = C / (2\\pi)$**.`
+        },
+        // Q6-Q10: AMC 8 Difficulty
+        { 
+            q: '6. A tank contains 100 gallons of water. Water is being added at a rate of 5 gallons per minute and simultaneously drained at a rate of 2 gallons per minute. Which equation represents the amount of water $W$ in the tank after $m$ minutes?',
+            a: '$W = 100 + 3m$',
+            options: [
+                '$W = 100 + 7m$',
+                '$W = 100 + 3m$',
+                '$W = 3m - 100$',
+                '$W = 100 + m(5/2)$'
+            ], 
+            passage: `(AMC 8 Level)`, 
+            hint: 'Find the net rate of change of water in the tank.', 
+            explanation: `The net rate is $5 - 2 = 3$ gallons per minute. Starting with 100 gallons, the amount after $m$ minutes is $100 + 3m$. **$W = 100 + 3m$**.`
+        },
+        { 
+            q: '7. In a sequence, the first term is $a_1 = 5$, and each subsequent term $a_n$ is 4 less than twice the preceding term $a_{n-1}$. Which recursive formula models this sequence?',
+            a: '$a_n = 2a_{n-1} - 4$',
+            options: [
+                '$a_n = a_{n-1} - 4$',
+                '$a_n = 2(a_{n-1} - 4)$',
+                '$a_n = 2a_{n-1} - 4$',
+                '$a_n = 4a_{n-1} - 2$'
+            ], 
+            passage: `(AMC 8 Level)`, 
+            hint: 'Twice the preceding term is $2a_{n-1}$. "4 less than" means subtraction at the end.', 
+            explanation: `The term $a_n$ is "twice the preceding term" ($2a_{n-1}$) "less 4" ($-4$). **$a_n = 2a_{n-1} - 4$**.`
+        },
+        { 
+            q: '8. A two-digit number has tens digit $t$ and units digit $u$. The value of the number is 4 times the sum of its digits. Which equation correctly relates $t$ and $u$?',
+            a: '$10t + u = 4(t + u)$',
+            options: [
+                '$t + u = 4(10t + u)$',
+                '$10t + u = 4t + u$',
+                '$10t + u = 4(t + u)$',
+                '$t + u = 4(t \\cdot u)$'
+            ], 
+            passage: `(AMC 8 Level)`, 
+            hint: 'The numerical value of the number is $10t + u$. The sum of the digits is $t+u$.', 
+            explanation: `The value of the number ($10t + u$) equals 4 times the sum of its digits ($4(t+u)$). **$10t + u = 4(t + u)$**.`
+        },
+        { 
+            q: '9. A cone has a volume $V = \\frac{1}{3}\\pi r^2h$. If the height $h$ is three times the radius $r$, which expression represents $V$ in terms of $r$ only?',
+            a: '$V = \\pi r^3$',
+            options: [
+                '$V = 3\\pi r^3$',
+                '$V = \\pi r^3$',
+                '$V = \\frac{1}{3}\\pi r^2$',
+                '$V = \\frac{1}{3}\\pi r^2(3r+h)$'
+            ], 
+            passage: `(AMC 8 Level)`, 
+            hint: 'Substitute $h=3r$ into the volume formula.', 
+            explanation: `Substitute $h=3r$ into $V = \\frac{1}{3}\\pi r^2h$. $V = \\frac{1}{3}\\pi r^2(3r) = \\pi r^3$. **$V = \\pi r^3$**.`
+        },
+        { 
+            q: '10. A landscaper bought $x$ bags of mulch at $\$ 4$ per bag and $y$ plants at $\$ 12$ per plant. The total cost was $\$ 120$. Which equation models this total purchase cost?',
+            a: '$4x + 12y = 120$',
+            options: [
+                '$12x + 4y = 120$',
+                '$4x + 12y = 120$',
+                '$16(x+y) = 120$',
+                '$x + y = 120$'
+            ], 
+            passage: `(AMC 8 Level)`, 
+            hint: 'Total cost is (Cost of Mulch) + (Cost of Plants).', 
+            explanation: `The cost of mulch is $4x$ and the cost of plants is $12y$. The sum is 120: **$4x + 12y = 120$**.`
+        },
+        // Q11-Q15: AMC 10 Difficulty
+        { 
+            q: '11. A function $f$ is defined such that $f(x) = ax^2 + bx + c$. If $f(1) = 5$, $f(-1) = 1$, and $f(0) = 0$, which system of equations must be true?',
+            a: '$a+b+c=5$, $a-b+c=1$, $c=0$',
+            options: [
+                '$a+b=5$, $a-b=1$, $c=0$',
+                '$a+b+c=5$, $a-b+c=1$, $c=0$',
+                '$a+b+c=5$, $-a+b-c=1$, $c=0$',
+                '$2a+b=5$, $b-2a=1$, $c=0$'
+            ], 
+            passage: `(AMC 10 Level)`, 
+            hint: 'Substitute the given $x$ values into $f(x) = ax^2 + bx + c$.', 
+            explanation: `For $f(1)=5$: $a(1)^2 + b(1) + c = 5 \\Rightarrow a+b+c=5$. For $f(-1)=1$: $a(-1)^2 + b(-1) + c = 1 \\Rightarrow a-b+c=1$. For $f(0)=0$: $a(0)^2 + b(0) + c = 0 \\Rightarrow c=0$. The system is **$a+b+c=5$, $a-b+c=1$, $c=0$**.`
+        },
+        // Replacing Q12 with a better modeling question (Original Q23)
+        { 
+            q: '12. A projectile\'s height $h$ (in meters) after $t$ seconds is given by $h(t) = -5t^2 + 20t + 10$. Which equation models the time $t$ when the projectile hits the ground ($h=0$)?',
+            a: '$-5t^2 + 20t + 10 = 0$',
+            options: [
+                '$20t + 10 = 0$',
+                '$h(t) = 0$',
+                '$-5t^2 + 20t + 10 = 0$',
+                '$t = \\frac{-20 \\pm \\sqrt{20^2 - 4(-5)(10)}}{2(-5)}$'
+            ], 
+            passage: `(AMC 10 Level)`, 
+            hint: 'Hitting the ground means the height $h$ is zero. Set the function equal to zero.', 
+            explanation: `The question asks for the equation that *models* the situation where the height is zero. The height function is $h(t)$, so we set it to $0$: **$-5t^2 + 20t + 10 = 0$**.`
+        },
+        // Q13 (Original Q24)
+        { 
+            q: '13. A polynomial $P(x)$ has roots (zeros) at $x=2$, $x=-1$, and $x=3$. Which function could be $P(x)$?',
+            a: '$P(x) = (x-2)(x+1)(x-3)$',
+            options: [
+                '$P(x) = (x+2)(x-1)(x+3)$',
+                '$P(x) = (x-2)(x+1)(x-3)$',
+                '$P(x) = x^3 - 4x^2 - x + 12$',
+                '$P(x) = (x-2) + (x+1) + (x-3)$'
+            ], 
+            passage: `(AMC 10 Level)`, 
+            hint: 'If $r$ is a root, then $(x-r)$ is a factor of the polynomial.', 
+            explanation: `If $r_1, r_2, r_3$ are the roots, the polynomial is $P(x) = a(x-r_1)(x-r_2)(x-r_3)$. Since the options don't have a leading coefficient other than 1, the model is $P(x) = (x-2)(x-(-1))(x-3)$, or **$P(x) = (x-2)(x+1)(x-3)$**.`
+        },
+        // Q14 (Original Q25)
+        { 
+            q: '14. An amount $A$ is invested at an annual interest rate $r$, compounded $n$ times per year for $t$ years, starting with a principal $P$. Which equation models the future value $A$?',
+            a: '$A = P(1 + r/n)^{nt}$',
+            options: [
+                '$A = P + Prt$',
+                '$A = P(1 + r)^{t/n}$',
+                '$A = P(1 + r/n)^{nt}$',
+                '$A = P e^{rt}$'
+            ], 
+            passage: `(AMC 10 Level)`, 
+            hint: 'Recall the compound interest formula.', 
+            explanation: `The compound interest formula is **$A = P(1 + r/n)^{nt}$**.`
+        },
+        // Q15 (Original Q26)
+        { 
+            q: '15. A system of inequalities requires a positive solution region $x>0$ and $y>0$, and the region must lie strictly below the line $3x + 2y = 12$. Which system models this?',
+            a: '$x>0$, $y>0$, and $3x+2y < 12$',
+            options: [
+                '$x \\ge 0$, $y \\ge 0$, and $3x+2y > 12$',
+                '$x>0$, $y>0$, and $3x+2y < 12$',
+                '$x<12$, $y<12$, and $3x+2y \\le 12$',
+                '$x>0$, $y>0$, and $3x+2y = 12$'
+            ], 
+            passage: `(AMC 10 Level)`, 
+            hint: 'The positive solution region is $x>0$ and $y>0$. "Strictly below the line" means less than, not less than or equal to.', 
+            explanation: `Positive region means $x>0$ and $y>0$. Strictly below the line means $3x+2y < 12$. The full system is **$x>0$, $y>0$, and $3x+2y < 12$**.`
+        } 
+    ];
+    
+    // Select the first 15 questions from the bank for the challenge
+    const CHALLENGE_QUESTIONS = FULL_QUESTION_BANK.slice(0, 15);
+    const TOTAL_QUESTIONS = CHALLENGE_QUESTIONS.length; // Will be 15
+
+
+    // --- Voice and Initialization Functions (Retained from original) --- 
+    function populateVoiceList() { 
+        voices = speechSynthesis.getVoices(); 
+        if (voices.length > 0 && !voicesLoaded) { 
+            voicesLoaded = true; 
+            voiceSelect.innerHTML = ''; 
+            // Only use English voices 
+            const enVoices = voices.filter(v => v.lang.startsWith('en')); 
+            if (enVoices.length === 0) { 
+                voiceSelect.innerHTML = '<option>No English voices available</option>'; 
+                readButton.textContent = 'No Voices Found ❌'; 
+                readButton.disabled = true; 
+                testButton.disabled = true; 
+                return; 
+            } 
+            enVoices.forEach((voice) => { 
+                const option = document.createElement('option'); 
+                option.textContent = `${voice.name} (${voice.lang})`; 
+                if (voice.default) { 
+                    option.textContent += ' (Default)'; 
+                } 
+                option.setAttribute('data-name', voice.name); 
+                voiceSelect.appendChild(option); 
+            }); 
+            readButton.textContent = 'Read Introduction 🎧'; 
+            readButton.disabled = false; 
+            if (testerNameInput.value.trim() !== '') {
+                testButton.disabled = false;
+            }
+        } 
+    } 
+    
+    if (speechSynthesis.onvoiceschanged !== undefined) { 
+        speechSynthesis.onvoiceschanged = populateVoiceList; 
+    } 
+
+    function startReading(text, onEndCallback = null) { 
+        stopReading(); 
+        const selectedVoiceName = voiceSelect.options[voiceSelect.selectedIndex]?.getAttribute('data-name'); 
+        const selectedVoice = voices.find(v => v.name === selectedVoiceName); 
+        // Sanitize MathJax for reading (remove LaTeX commands and convert symbols)
+        let cleanText = text.replace(/\\(text|frac|sqrt|pi|cdot|pm|le|ge)/g, ' ').replace(/[{}]/g, ' '); 
+        cleanText = cleanText.replace(/\\times/g, ' times ').replace(/\\div/g, ' divided by ').replace(/\\pi/g, ' pi ').replace(/\\sqrt{A}/g, ' square root of A ');
+        utterance = new SpeechSynthesisUtterance(cleanText); 
+        if (selectedVoice) { 
+            utterance.voice = selectedVoice; 
+        } 
+        utterance.rate = 1.0; 
+        utterance.pitch = 1.0; 
+        utterance.lang = 'en-US'; 
+        utterance.onstart = () => { 
+            readButton.textContent = 'Reading... (Tap to Stop) 🛑'; 
+            isReading = true; 
+        }; 
+        utterance.onend = () => { 
+            if (summaryReport.style.display === 'block') { 
+                readButton.textContent = 'Read Summary 🎧'; 
+            } else if (testMode.style.display === 'block') { 
+                readButton.textContent = 'Read Current Passage 🎧'; 
+            } else { 
+                readButton.textContent = 'Read Introduction 🎧'; 
+            } 
+            isReading = false; 
+            if (onEndCallback) onEndCallback(); 
+        }; 
+        speechSynthesis.speak(utterance); 
+    } 
+
+    function stopReading() { 
+        if (speechSynthesis.speaking) { 
+            speechSynthesis.cancel(); 
+        } 
+        if (summaryReport.style.display === 'block') { 
+            readButton.textContent = 'Read Summary 🎧'; 
+        } else if (testMode.style.display === 'block') { 
+            readButton.textContent = 'Read Current Passage 🎧'; 
+        } else { 
+            readButton.textContent = 'Read Introduction 🎧'; 
+        } 
+        isReading = false; 
+    } 
+
+    // --- Challenge Flow Logic --- 
+    function initializeChallenge() { 
+        currentQuestionIndex = 0; 
+        totalScore = 0; 
+        testerName = ""; 
+        // Reset userAnswers structure 
+        userAnswers = CHALLENGE_QUESTIONS.map( (q, index) => ({ 
+            index: index, 
+            selectedOption: null, // Stores the index of the selected option (0, 1, 2, 3) 
+            isAnswered: false, 
+            isCorrect: false, 
+            wasAnswerRevealed: false, 
+            hintWasShown: false 
+        })); 
+
+        // Reset View 
+        homeIntro.style.display = 'block'; 
+        testMode.style.display = 'none'; 
+        summaryReport.style.display = 'none'; 
+        quizControls.classList.add('inactive-controls'); 
+        questionArea.innerHTML = ''; // Clear quiz content
+        testerNameInput.value = '';
+        testerNameInput.disabled = false;
+        testButton.disabled = true;
+
+        if (voicesLoaded) {
+            readButton.textContent = 'Read Introduction 🎧';
+            // Start reading the introduction automatically on load
+            const introTextToRead = "Why Equation Modeling is Fundamentally Important. From elementary school through to doctoral studies, students are consistently trained in the vital skill of writing equations. Equations are the fundamental language and primary mechanism of mathematics, science, and engineering. In contemporary practice, highly complex calculations are delegated to computers, making the ability to correctly model a real-world problem—that is, to write the equation—the most critical and human-centric skill. While human intuition and basic numerical relationships suffice for simple problems, the complexity of modern systems demands a precise, formal language. Equations allow us to recompile complex logical and quantitative relationships into an unambiguous, solvable format. This skill is the cornerstone of modern technological advancement and problem-solving. The Art and Technique of Equation Modeling. Translating a word problem into a mathematical equation is a systematic process of abstraction: First, Define Variables. Identify the unknown quantities and assign a letter to each. For example, in a distance problem, let d be distance, r be rate, and t be time. Example 1: The equation is d equals 50t. Second, Identify the Core Relationship. Look for key words that imply mathematical operations or equality. Third, Construct the Equation(s). Combine the variables and constants using the identified relationships to form a balanced mathematical statement. Example 2: System Model is 2l plus 2w equals 30 and l equals 2w. Example 3: System Model is x plus y equals 10 and 5x plus 8y equals 6 point 50 times 10. Mastery in equation modeling comes from practice."
+            setTimeout(() => {
+                startReading(introTextToRead);
+            }, 100);
+        }
+    }
+
+    function startQuiz() {
+        testerName = testerNameInput.value.trim();
+        if (testerName === "") return;
+        
+        stopReading();
+        homeIntro.style.display = 'none';
+        summaryReport.style.display = 'none';
+        testMode.style.display = 'block';
+        testerNameInput.disabled = true;
+        testButton.disabled = true;
+        
+        // Render all questions initially (but only display the current one)
+        for(let i = 0; i < TOTAL_QUESTIONS; i++) {
+            renderQuestionHTML(i);
+        }
+        
+        loadQuestion(0);
+    }
+    
+    function loadQuestion(index) {
+        if (index >= TOTAL_QUESTIONS) {
+            showSummary();
+            return;
+        }
+        currentQuestionIndex = index;
+        const qId = `q-${index}`;
+        
+        // Hide all questions, show only the current one
+        document.querySelectorAll('.question-block').forEach(block => {
+            block.style.display = (block.id === qId) ? 'block' : 'none';
+        });
+
+        // Update the sticky footer controls for the new question
+        quizControls.classList.remove('inactive-controls');
+        // Re-enable all controls for the new question
+        document.getElementById(`hintButton`).disabled = false;
+        document.getElementById(`answerButton`).disabled = false;
+        
+        // Hide hint/explanation from previous question
+        document.querySelectorAll('.hint-text, .explanation-text').forEach(el => el.style.display = 'none');
+        
+        // Apply state for the current question (mainly to set up click handlers and selection)
+        applyQuestionState(qId, index);
+        
+        // Auto-read the new question
+        const currentQData = CHALLENGE_QUESTIONS[currentQuestionIndex];
+        const textToRead = `Question ${currentQuestionIndex + 1}. Difficulty Level: ${currentQData.passage.replace(/(\(|\))/g, '')}. Question: ${currentQData.q}`;
+        startReading(textToRead);
+        
+        // Rerender math
+        if (typeof MathJax !== 'undefined') {
+            MathJax.typesetPromise();
+        }
+    }
+    
+    function handleAnswer(selectedOptionIndex, index) {
+        stopReading();
+        const qId = `q-${index}`;
+        const state = userAnswers[index];
+        state.selectedOption = selectedOptionIndex;
+        state.isAnswered = true;
+        
+        // Update selection visual (light blue)
+        document.querySelectorAll(`#options-container-${qId} .option-button`).forEach((btn, i) => {
+            btn.classList.remove('selected');
+            if (i === selectedOptionIndex) {
+                btn.classList.add('selected');
+            }
+        });
+        
+        // The answer state will be fully evaluated in showSummary() or showExplanation()
+        // No score change or lock here, only selection highlight
+    }
+    
+    function showHint(qId) {
+        stopReading();
+        const index = parseInt(qId.split('-')[1]);
+        const state = userAnswers[index];
+        state.hintWasShown = true;
+        document.getElementById(`hint-text-${qId}`).style.display = 'block';
+        startReading(document.getElementById(`hint-text-${qId}`).textContent);
+    }
+    
+    function showExplanation(qId) {
+        stopReading();
+        const index = parseInt(qId.split('-')[1]);
+        const state = userAnswers[index];
+        const qData = CHALLENGE_QUESTIONS[index];
+        
+        // Mark as answered and reveal
+        if (state.selectedOption !== null) {
+            state.isAnswered = true;
+            const selectedAnswerText = qData.options[state.selectedOption];
+            if (selectedAnswerText === qData.a) {
+                state.isCorrect = true;
+            } else {
+                state.isCorrect = false;
+            }
+        }
+        state.wasAnswerRevealed = true;
+        
+        // Show explanation and update button state
+        document.getElementById(`explanation-text-${qId}`).style.display = 'block';
+        // But we re-apply to lock the buttons and show explanation text and correct/incorrect color.
+        applyQuestionState(qId, index);
+        const explanationText = document.getElementById(`explanation-text-${qId}`).textContent;
+        startReading(explanationText);
+    }
+    
+    function handleNextQuestion(index) {
+        stopReading();
+        // If this is the last one, show summary.
+        if (index === TOTAL_QUESTIONS - 1) {
+            showSummary();
+        } else {
+            loadQuestion(index + 1);
+        }
+    }
+
+    // --- MODIFIED applyQuestionState: No instant score/color change (except selected) --- 
+    function applyQuestionState(qId, index) { 
+        const state = userAnswers[index]; 
+        const qData = CHALLENGE_QUESTIONS[index]; 
+        const optionsContainer = document.getElementById(`options-container-${qId}`); 
+        // Get all control buttons from the fixed sticky footer 
+        const hintButton = document.getElementById(`hintButton`); 
+        const answerButton = document.getElementById(`answerButton`); 
+        const nextButton = document.getElementById(`nextButton`); 
+        const feedbackDiv = document.getElementById(`feedback-${qId}`); 
+        
+        // 1. Update Option Buttons visual state 
+        const buttons = optionsContainer ? optionsContainer.querySelectorAll('.option-button') : []; 
+        buttons.forEach((btn, i) => { 
+            // Options are disabled only if the answer has been revealed
+            btn.disabled = state.wasAnswerRevealed; 
+            if (!state.wasAnswerRevealed) { 
+                btn.onclick = () => handleAnswer(i, index); 
+            } else { 
+                btn.onclick = null; 
+            } 
+            btn.classList.remove('selected', 'correct', 'incorrect'); 
+
+            // Quiz Mode: Only highlight the selected option (light blue) 
+            if (i === state.selectedOption) { 
+                btn.classList.add('selected'); 
+            } 
+
+            // Post-reveal state (Quiz or Summary/Review Mode): show correct/incorrect 
+            if (state.wasAnswerRevealed || summaryReport.style.display === 'block') { 
+                // Check if we are in review mode or answer revealed
+                if (qData.options[i] === qData.a) { 
+                    btn.classList.add('correct'); 
+                } else if (i === state.selectedOption && !state.isCorrect) { 
+                    btn.classList.add('incorrect'); 
+                } 
+                btn.disabled = true; // Lock all options during review/after reveal
+            } 
+        }); 
+
+        // 2. Update Quiz Controls (Sticky Footer) 
+        if (qId === `q-${currentQuestionIndex}` && testMode.style.display === 'block') { 
+            quizControls.classList.remove('inactive-controls'); 
+            if (hintButton) hintButton.onclick = () => showHint(qId); 
+            if (answerButton) answerButton.onclick = () => showExplanation(qId); 
+            if (nextButton) nextButton.onclick = () => handleNextQuestion(index); 
+            
+            // Control visibility/state of hint/answer buttons 
+            if (state.wasAnswerRevealed) { 
+                // If answer is revealed, lock the buttons 
+                if (hintButton) hintButton.disabled = true; 
+                if (answerButton) answerButton.disabled = true; 
+            } else { 
+                // Question is active 
+                if (hintButton) { hintButton.disabled = false; hintButton.style.display = 'inline-block'; } 
+                if (answerButton) { answerButton.disabled = false; answerButton.style.display = 'inline-block'; } 
+            }
+            // Next button is always available and enabled (user requirement)
+            if (nextButton) nextButton.disabled = false;
+
+        } else if (summaryReport.style.display === 'block') {
+            // Hide sticky controls during summary
+            quizControls.classList.add('inactive-controls');
+        }
+
+        // 3. Show Hint/Explanation if requested
+        if (state.wasAnswerRevealed) {
+            document.getElementById(`explanation-text-${qId}`).style.display = 'block';
+        }
+        if (state.hintWasShown) {
+            document.getElementById(`hint-text-${qId}`).style.display = 'block';
+        } else {
+            document.getElementById(`hint-text-${qId}`).style.display = 'none';
+        }
+
+        // Ensure only the current question is visible
+        document.querySelectorAll('.question-block').forEach(block => {
+            block.style.display = (block.id === qId) ? 'block' : 'none';
+        });
+
+        // Rerender math if (typeof MathJax !== 'undefined') { MathJax.typesetPromise(); } 
+    } 
+
+    function renderQuestionHTML(index) { 
+        const qData = CHALLENGE_QUESTIONS[index]; 
+        const qId = `q-${index}`; 
+        if (document.getElementById(qId)) return; // Already rendered 
+
+        // For math questions, the passage is the difficulty marker, not a reading passage 
+        const passageText = `Difficulty Level: ${qData.passage.replace(/(\(|\))/g, '')}`; 
+        // Replace $...$ with \(...\) for inline MathJax 
+        const questionText = qData.q.replace(/\$([^$]+)\$/g, '\\($1\\)'); 
+        const optionsHTML = qData.options.map((opt, i) => { 
+            const cleanOpt = opt.replace(/\$([^$]+)\$/g, '\\($1\\)'); 
+            return `<button class="option-button" data-index="${i}" data-q-id="${qId}" data-answer="${opt}">${String.fromCharCode(65 + i)}. ${cleanOpt}</button>`; 
+        }).join(''); 
+        const hintText = qData.hint.replace(/\$([^$]+)\$/g, '\\($1\\)'); 
+        const explanationText = qData.explanation.replace(/\$([^$]+)\$/g, '\\($1\\)'); 
+        
+        const questionHTML = document.createElement('div'); 
+        questionHTML.className = 'question-block'; 
+        questionHTML.id = qId; 
+        questionHTML.innerHTML = ` 
+            <h3>Question ${index + 1} of ${TOTAL_QUESTIONS}</h3> 
+            <pre class="passage-content-test">${passageText}</pre> 
+            <div class="question-text-test">${questionText}</div> 
+            <div class="options-container" id="options-container-${qId}"> 
+                ${optionsHTML} 
+            </div> 
+            <div id="feedback-${qId}" class="feedback"></div> 
+            <div class="hint-text" id="hint-text-${qId}">**Hint**: ${hintText}</div> 
+            <div class="explanation-text" id="explanation-text-${qId}">**Answer and Explanation**: ${explanationText}</div> 
+        `;
+        questionArea.appendChild(questionHTML);
+    }
+    
+    // --- Reporting Functions (Ensuring 100+ words target) --- 
+    function getEncouragementText(score, total) { 
+        const percentage = (score / total) * 100; 
+        let text = ""; 
+        if (percentage === 100) { 
+            text += `Perfect Score! 🎉 Exceptional ability to translate problems into equations. You have achieved complete mastery in mathematical modeling across all difficulty levels, from foundational concepts to advanced AMC 10 challenges.`; 
+        } else if (percentage >= 80) { 
+            text += `Outstanding Performance! 🌟 Your score of ${score} out of ${total} is excellent, demonstrating a strong grasp of both introductory and challenging problem modeling. Focus on refining your approach to the most abstract multi-variable and functional equations for full mastery.`; 
+        } else if (percentage >= 60) { 
+            text += `A Solid Result! Your score indicates a good grasp of foundational modeling and a promising start on the competitive math problems. Review the missed questions, particularly those at the AMC 8 and AMC 10 levels, to strengthen your ability to structure complex system equations and non-linear models.`; 
+        } else { 
+            text += `A Strong Start! Every challenge is a key learning opportunity. Remember to carefully define all variables and their relationships before selecting the final equation. Consistent practice with competitive math problems will greatly improve your results and analytical skills.`; 
+        } 
+        text += ` We encourage you to review the questions you missed to fully understand the rationale behind the correct mathematical models.`; 
+        return text; 
+    } 
+
+    function generateAnalysisReport(score, total) { 
+        const percentage = (score / total) * 100; 
+        const missed = total - score; 
+        let categoryBreakdown = {
+            'Elementary/Middle': { correct: 0, total: 5 },
+            'AMC 8': { correct: 0, total: 5 },
+            'AMC 10': { correct: 0, total: 5 }
+        };
+
+        userAnswers.forEach((state, index) => {
+            const difficulty = CHALLENGE_QUESTIONS[index].passage.replace(/(\(|\))/g, '');
+            let category = 'Elementary/Middle';
+            if (index >= 5 && index <= 9) category = 'AMC 8';
+            else if (index >= 10) category = 'AMC 10';
+
+            if (state.isCorrect) {
+                categoryBreakdown[category].correct++;
+            }
+        });
+
+        // --- Performance Summary (50-60 words) --- 
+        let report = `### 📝 Performance Overview\n`; 
+        report += `You scored **${score}** out of ${total} on the Equation Modeling Challenge, achieving a proficiency rate of ${percentage.toFixed(1)}%. This result indicates strong competency in translating common word problems into algebraic structures. The ${missed} missed questions suggest specific areas for strategic review, particularly in handling higher-level abstract models, system constraints, or recursive definitions.\n\n`; 
+        
+        // --- Difficulty Breakdown (50-60 words) ---
+        report += `### 🎯 Difficulty Breakdown\n`;
+        report += `Your performance across difficulty levels:\n`;
+        report += `* **Elementary/Middle (Q1-5):** ${categoryBreakdown['Elementary/Middle'].correct}/${categoryBreakdown['Elementary/Middle'].total} Correct.\n`;
+        report += `* **AMC 8 Level (Q6-10):** ${categoryBreakdown['AMC 8'].correct}/${categoryBreakdown['AMC 8'].total} Correct.\n`;
+        report += `* **AMC 10 Level (Q11-15):** ${categoryBreakdown['AMC 10'].correct}/${categoryBreakdown['AMC 10'].total} Correct.\n`;
+        report += `This breakdown helps pinpoint which conceptual areas of modeling require additional practice. A common pitfall at the AMC 10 level is correctly interpreting functional notation and abstract constraints.\n\n`;
+
+        // --- Strategic Guide (50-60 words) --- 
+        report += `### 🧠 Strategic Guide\n`; 
+        report += `To improve your modeling skills:\n`;
+        report += `1. **Variable Definition:** Always explicitly define variables (e.g., $t$ for time, $r$ for rate) before writing the equation, matching them exactly to the quantity they represent.\n`; 
+        report += `2. **Focus on Equality:** Locate the verb that establishes the balance or equality in the problem (e.g., "is," "equals," "results in")—this is your equals sign ($=$).\n`; 
+        report += `3. **Handle Complex Rates:** When dealing with competing rates (e.g., filling and draining), model the *net* effect first (Rate 1 - Rate 2) multiplied by the time.\n`; 
+        report += `4. **Recompile the Language:** Practice translating phrases like "3 more than twice the width" into its strict mathematical form ($2w + 3$).\n\n`; 
+
+        return report; 
+    } 
+
+    function getFullSummaryText(reportContent) { 
+        const scoreDisplay = document.getElementById('score-display').textContent; 
+        const encouragementText = document.getElementById('encouragement-text').textContent; 
+        let summaryText = `Challenge Complete! Tester: ${testerName}. Your Final Score: ${scoreDisplay}. `; 
+        summaryText += `${encouragementText} `; 
+        summaryText += `Now for your performance analysis and strategic guide. `; 
+        summaryText += reportContent.replace(/###/g, 'Section: '); // Clean up markdown for speech 
+        return summaryText; 
+    } 
+
+    function showSummary() { 
+        // 1. Calculate final score 
+        let finalScore = 0; 
+        userAnswers.forEach(state => { 
+            const qData = CHALLENGE_QUESTIONS[state.index]; 
+            if (state.selectedOption !== null) { 
+                const selectedAnswerText = qData.options[state.selectedOption]; 
+                if (selectedAnswerText === qData.a) { 
+                    state.isCorrect = true; 
+                    finalScore++; 
+                } else { 
+                    state.isCorrect = false; 
+                } 
+            } else { 
+                state.isCorrect = false; // Skipped question 
+            } 
+            state.wasAnswerRevealed = true; // Lock for review mode 
+        }); 
+        totalScore = finalScore; 
+
+        // 2. Prepare UI 
+        stopReading(); 
+        testMode.style.display = 'none'; 
+        summaryReport.style.display = 'block'; 
+        quizControls.classList.add('inactive-controls'); 
+        document.getElementById('content-container').scrollTop = 0; 
+
+        // 3. Generate and display report 
+        const reportContent = generateAnalysisReport(totalScore, TOTAL_QUESTIONS); 
+        const encouragementText = getEncouragementText(totalScore, TOTAL_QUESTIONS); 
+        document.getElementById('summary-name').textContent = testerName; 
+        document.getElementById('score-display').textContent = `${totalScore} / ${TOTAL_QUESTIONS}`; 
+        document.getElementById('encouragement-text').textContent = encouragementText; 
+        document.getElementById('report-content').innerHTML = reportContent; 
+
+        // 4. Read the full report 
+        const fullSummaryText = getFullSummaryText(reportContent); 
+        setTimeout(() => { 
+            startReading(fullSummaryText); 
+        }, 100); 
+
+        // 5. Re-apply state to all questions to display correct/incorrect colors 
+        for (let i = 0; i < TOTAL_QUESTIONS; i++) { 
+            applyQuestionState(`q-${i}`, i); 
+        } 
+        if (typeof MathJax !== 'undefined') { 
+            MathJax.typesetPromise(); 
+        } 
+    } 
+
+    // --- Review Logic (Retained/Adapted) --- 
+    function handleReportCardClick() { 
+        const listDiv = document.getElementById('missed-questions-list');
+        const reviewArea = document.getElementById('missed-questions-review-area');
+        reviewArea.style.display = 'none'; // Hide detailed review when showing list
+        if (listDiv.style.display === 'block') {
+            listDiv.style.display = 'none';
+            return;
+        }
+
+        const missedQuestions = userAnswers.filter(state => !state.isCorrect); 
+        if (missedQuestions.length === 0) { 
+            listDiv.innerHTML = '<h4>Incorrectly Answered Questions:</h4><p style="color: green; font-weight: bold;">No questions missed. Excellent job!</p>'; 
+        } else { 
+            let listHTML = '<h4>Incorrectly Answered Questions:</h4><ul>'; 
+            missedQuestions.forEach(state => { 
+                listHTML += `<li>Question ${state.index + 1} (${CHALLENGE_QUESTIONS[state.index].passage})</li>`; 
+            }); 
+            listHTML += '</ul>'; 
+            listDiv.innerHTML = listHTML; 
+        } 
+        listDiv.style.display = 'block'; 
+    } 
+
+    function handleReviewMissedClick() { 
+        stopReading();
+        const reviewArea = document.getElementById('missed-questions-review-area'); 
+        const reviewContent = document.getElementById('review-content'); 
+        const listDiv = document.getElementById('missed-questions-list'); 
+        // Toggle visibility: Hide report card list, show/toggle review area 
+        listDiv.style.display = 'none'; 
+        if (reviewArea.style.display === 'block') { 
+            reviewArea.style.display = 'none'; 
+            return; 
+        } 
+        
+        const missedQuestions = userAnswers.filter(state => !state.isCorrect); 
+        if (missedQuestions.length === 0) { 
+            reviewContent.innerHTML = '<p style="color: green; font-weight: bold;">No questions missed. Excellent job!</p>'; 
+        } else { 
+            let reviewHTML = ''; 
+            missedQuestions.forEach(state => { 
+                const index = state.index; 
+                const qData = CHALLENGE_QUESTIONS[index]; 
+                const qNum = index + 1; 
+                // Determine selected option label 
+                const selectedOptionChar = state.selectedOption !== null ? String.fromCharCode(65 + state.selectedOption) : 'Skipped'; 
+                // Determine correct option label 
+                const correctOptionIndex = qData.options.indexOf(qData.a); 
+                const correctOptionChar = String.fromCharCode(65 + correctOptionIndex); 
+                // Format question text and passage for review 
+                const questionText = qData.q.replace(/\$([^$]+)\$/g, '\\($1\\)'); 
+                const passageText = `Difficulty Level: ${qData.passage.replace(/(\(|\))/g, '')}`; 
+                
+                // Generate the HTML block for each missed question 
+                reviewHTML += ` 
+                    <div style="margin-bottom: 30px; border: 1px solid #ddd; padding: 15px; border-radius: 5px; background-color: #f7f7f7;">
+                        <h4 style="color: #0077b6;">Question ${qNum}</h4>
+                        <pre class="passage-content-test" style="font-size: 1.2em;">${passageText}</pre>
+                        <p class="question-text-test">${questionText}</p>
+                        <p style="font-weight: bold; color: #f44336;">Your Answer: Option ${selectedOptionChar}</p>
+                        <p style="font-weight: bold; color: #4CAF50;">Correct Answer: Option ${correctOptionChar} (${qData.a.replace(/\$([^$]+)\$/g, '\\($1\\)')})</p>
+                        <div class="explanation-text" style="display: block; border-left: 5px solid #4CAF50;">
+                            <p style="font-weight: bold;">Full Explanation:</p>
+                            ${qData.explanation.replace(/\$([^$]+)\$/g, '\\($1\\)')}
+                        </div>
+                    </div>
+                `; 
+            }); 
+            reviewContent.innerHTML = reviewHTML; 
+        }
+        reviewArea.style.display = 'block'; 
+        if (typeof MathJax !== 'undefined') { 
+            MathJax.typesetPromise(); 
+        }
+    }
+
+    // --- Event Listeners and Initial Setup ---
+    
+    // Check for name input to enable the start button
+    testerNameInput.addEventListener('input', () => {
+        if (testerNameInput.value.trim() !== '' && voicesLoaded) {
+            testButton.disabled = false;
+        } else {
+            testButton.disabled = true;
+        }
+    });
+
+    // Start Test Listener
+    testButton.addEventListener('click', startQuiz);
+    
+    // Refresh/Restart Listener
+    document.getElementById('refresh-button').addEventListener('click', initializeChallenge);
+    
+    // NEW Event Listeners for Report
+    const reportCardButton = document.getElementById('reportCardButton');
+    const reviewMissedButton = document.getElementById('reviewMissedButton');
+
+    if (reportCardButton) {
+        reportCardButton.addEventListener('click', handleReportCardClick);
+    }
+    if (reviewMissedButton) {
+        reviewMissedButton.addEventListener('click', handleReviewMissedClick);
+    }
+    
+    // Read Button Listener (Updated for new introduction text)
+    readButton.addEventListener('click', () => {
+        if (isReading) {
+            stopReading();
+            return;
+        }
+
+        if (testMode.style.display === 'block') {
+            const currentQData = CHALLENGE_QUESTIONS[currentQuestionIndex];
+            const textToRead = `Question ${currentQuestionIndex + 1}. Difficulty Level: ${currentQData.passage.replace(/(\(|\))/g, '')}. Question: ${currentQData.q}`;
+            startReading(textToRead);
+        } else if (summaryReport.style.display === 'block') {
+            const reportContent = document.getElementById('report-content').textContent;
+            startReading(getFullSummaryText(reportContent));
+        } else if (homeIntro.style.display === 'block') {
+            // New, comprehensive introduction text for reading (ensures all 400 words are covered)
+            const introTextToRead = "Why Equation Modeling is Fundamentally Important. From elementary school through to doctoral studies, students are consistently trained in the vital skill of writing equations. Equations are the fundamental language and primary mechanism of mathematics, science, and engineering. In contemporary practice, highly complex calculations are delegated to computers, making the ability to correctly model a real-world problem—that is, to write the equation—the most critical and human-centric skill. While human intuition and basic numerical relationships suffice for simple problems, the complexity of modern systems demands a precise, formal language. Equations allow us to recompile complex logical and quantitative relationships into an unambiguous, solvable format. This skill is the cornerstone of modern technological advancement and problem-solving. The Art and Technique of Equation Modeling. Translating a word problem into a mathematical equation is a systematic process of abstraction: First, Define Variables. Identify the unknown quantities and assign a letter to each. For example, in a distance problem, let d be distance, r be rate, and t be time. Example 1: The equation is d equals 50t. Second, Identify the Core Relationship. Look for key words that imply mathematical operations or equality. Third, Construct the Equation(s). Combine the variables and constants using the identified relationships to form a balanced mathematical statement. Example 2: System Model is 2l plus 2w equals 30 and l equals 2w. Example 3: System Model is x plus y equals 10 and 5x plus 8y equals 6 point 50 times 10. Mastery in equation modeling comes from practice."
+            startReading(introTextToRead);
+        }
+    });
+
+    // Initial load
+    initializeChallenge();
+    populateVoiceList();
+
+</script>
+</body>
+</html>
